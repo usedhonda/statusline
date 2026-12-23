@@ -2423,8 +2423,8 @@ def _resolve_model_rates(model_name="Unknown", model_id="", prompt_tokens=None):
     if "fable" in haystack:
         return 10.00, 50.00  # Fable 5 / 5.1
 
-    # --- Opus 5.5 (cheaper than Opus 5; cache reads $0.20, see _cache_read_rate) ---
-    if "opus-5-5" in haystack or "opus 5.5" in haystack:
+    # --- Opus 5.5 / 5.6 (same official standard and cache rates) ---
+    if any(k in haystack for k in ("opus-5-5", "opus 5.5", "opus-5-6", "opus 5.6")):
         return 4.00, 20.00
 
     # --- Haiku 5.5 (official prices checked 2026-11-09) ---
@@ -2474,12 +2474,12 @@ def _resolve_model_rates(model_name="Unknown", model_id="", prompt_tokens=None):
 
 
 def _fast_mode_multiplier(model_name="Unknown", model_id=""):
-    """Fast mode doubles standard and cache prices for Fable 5.2, Opus 5.5,
+    """Fast mode doubles standard and cache prices for Fable 5.2, Opus 5.5 / 5.6,
     Opus 5 and Opus 4.8; other models use standard rates."""
     haystack = f"{model_name} {model_id}".lower()
     if "fable-5-2" in haystack or "fable 5.2" in haystack:
         return 16.00 / 8.00
-    if "opus-5-5" in haystack or "opus 5.5" in haystack:
+    if any(k in haystack for k in ("opus-5-5", "opus 5.5", "opus-5-6", "opus 5.6")):
         return 8.00 / 4.00
     if any(k in haystack for k in ("opus-5", "opus 5", "opus-4-8", "opus 4.8")):
         return 10.00 / 5.00
@@ -2490,7 +2490,7 @@ def _cache_read_rate(model_name, model_id, input_rate):
     """Cache-read rate per MTok. 0.10x of input unless the model has its own rate.
 
     Claude Fable 5.2 reads cache at $0.20/MTok (rather than $0.80 via the
-    default multiplier), Fable 5.1 at $0.25 (rather than $1.00), and Opus 5.5
+    default multiplier), Fable 5.1 at $0.25 (rather than $1.00), and Opus 5.5 / 5.6
     at $0.20 (rather than $0.40). Cache reads dominate Claude Code's token
     mix, so the default multiplier would overstate its metered cost.
     """
@@ -2499,10 +2499,10 @@ def _cache_read_rate(model_name, model_id, input_rate):
         return 0.20
     if "fable-5-1" in haystack or "fable 5.1" in haystack:
         return 0.25
-    if "opus-5-5" in haystack or "opus 5.5" in haystack:
+    if any(k in haystack for k in ("opus-5-5", "opus 5.5", "opus-5-6", "opus 5.6")):
         return 0.20
-    if "sonnet-5-5" in haystack or "sonnet 5.5" in haystack:
-        return 0.10  # Anthropic's October 2026 Sonnet 5.5 cache-read price
+    if any(k in haystack for k in ("sonnet-5-5", "sonnet 5.5", "sonnet-5-6", "sonnet 5.6")):
+        return 0.10  # Official Sonnet 5.5 / 5.6 cache-read rate
     return input_rate * 0.10
 
 
