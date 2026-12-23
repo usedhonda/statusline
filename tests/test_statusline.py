@@ -749,6 +749,42 @@ class TestOpus55Pricing:
         assert statusline._resolve_model_rates("Opus 5", "claude-opus-5") == (5.00, 25.00)
 
 
+class TestClaude56Pricing:
+    """Official Dec 21, 2026 pricing; retain distinct older model tiers."""
+
+    def test_opus_56_standard_and_cache(self):
+        for name, model_id in (
+            ("Opus 5.6", ""),
+            ("Unknown", "claude-opus-5-6"),
+            ("Unknown", "claude-opus-5-6[1m]"),
+        ):
+            assert statusline._resolve_model_rates(name, model_id) == (4.00, 20.00)
+            assert abs(statusline.calculate_cost(
+                1_000_000, 1_000_000, 0, 1_000_000,
+                model_name=name, model_id=model_id,
+                cache_creation_5m=1_000_000, cache_creation_1h=1_000_000,
+            ) - 37.20) < 1e-9
+
+    def test_opus_56_fast_when_reported(self):
+        # Only applicable where the provider offers fast mode.
+        assert abs(statusline.calculate_cost(
+            1_000_000, 1_000_000, 0, 1_000_000,
+            model_id="claude-opus-5-6", fast=True,
+        ) - 48.40) < 1e-9
+
+    def test_sonnet_56_standard_and_cache(self):
+        for name, model_id in (
+            ("Sonnet 5.6", ""),
+            ("Unknown", "claude-sonnet-5-6"),
+        ):
+            assert statusline._resolve_model_rates(name, model_id) == (2.00, 10.00)
+            assert abs(statusline.calculate_cost(
+                1_000_000, 1_000_000, 0, 1_000_000,
+                model_name=name, model_id=model_id,
+                cache_creation_5m=1_000_000, cache_creation_1h=1_000_000,
+            ) - 18.60) < 1e-9
+
+
 class TestSonnet5Pricing:
     def test_sonnet_5(self):
         assert statusline._resolve_model_rates("Sonnet 5", "claude-sonnet-5") == (2.00, 10.00)
